@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bourses internationales pour étudiants camerounais</title>
+<meta name="description" content="Liste quotidienne de bourses d'études et de financement, avec dates limites et liens vers les sites officiels.">
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#1c2430;--mut:#5b6677;--acc:#1f6feb;--line:#e3e7ee;--warn:#b54708}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#12304f;color:#fff;padding:28px 16px}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+header h1{margin:0 0 6px;font-size:26px}header p{margin:0;color:#cfe0f3}
+.lang{text-align:right}.lang select{padding:6px 10px;border-radius:8px;border:0;font:inherit}[dir=rtl] .lang{text-align:left}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer}.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.bar input,.bar select{padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+.bar input{flex:1 1 240px}
+.meta{color:var(--mut);font-size:14px;margin:4px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.card h2{font-size:18px;margin:0 0 6px}.card h2 a{color:var(--acc);text-decoration:none}.card h2 a:hover{text-decoration:underline}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.tag{background:#eef3fb;color:#27446b;border-radius:999px;padding:2px 10px;font-size:13px}
+.deadline{font-weight:600}.soon{color:var(--warn)}
+.new{background:#e6f6ec;color:#146c2e}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+footer{color:var(--mut);font-size:13px;padding:24px 0 40px}
+.ad{margin:16px 0;min-height:0}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="lang"><select id="lang" aria-label="Language"></select></div><h1 data-i="title"></h1>
+<p data-i="subtitle"></p></div></header>
+<main class="wrap">
+  <nav class="tabs" id="tabs"><button data-c="" class="on" data-i="t_all"></button><button data-c="bourse" data-i="t_bourse"></button><button data-c="licence" data-i="t_licence"></button><button data-c="master" data-i="t_master"></button><button data-c="doctorat" data-i="t_doctorat"></button></nav>
+  <div class="bar">
+    <input id="q" type="search" data-ph="search">
+    <select id="level"></select><select id="field"></select><select id="country"></select>
+    <select id="sort"><option value="deadline" data-i="s_deadline"></option><option value="added" data-i="s_added"></option></select>
+  </div>
+  <div class="meta" id="meta"></div>
+  <!-- ADSENSE: collez ici le bloc publicitaire quand le compte est approuvé -->
+  <div class="ad" id="ad-top"></div>
+  <div id="list"></div>
+  <footer data-i="footer"></footer>
+</main>
+<script src="data/scholarships.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const L={
+fr:{n:"Français",title:"Bourses internationales pour étudiants camerounais",subtitle:"Mise à jour quotidienne · vérifie toujours les conditions sur le site officiel avant de postuler",
+ t_all:"Tout",t_bourse:"Bourses",t_licence:"Licence",t_master:"Master",t_doctorat:"Doctorat / thèse",search:"Rechercher (pays, domaine, organisme…)",
+ a_level:"Tous niveaux",a_field:"Toutes filières",a_country:"Tous pays",s_deadline:"Date limite proche",s_added:"Récemment ajoutées",
+ deadline:"Date limite",nodl:"non précisée",days:"j",nw:"Nouveau",via:"via",count:"offre(s)",upd:"dernière mise à jour",none:"Aucune offre ne correspond à ta recherche.",err:"Impossible de charger les données.",
+ footer:"Les informations proviennent de sources publiques et sont données à titre indicatif. Chaque fiche renvoie à la source officielle. Ce site n'est pas affilié aux organismes cités.",loc:"fr-CA"},
+en:{n:"English",title:"International scholarships for Cameroonian students",subtitle:"Updated daily · always check the conditions on the official site before applying",
+ t_all:"All",t_bourse:"Scholarships",t_licence:"Bachelor",t_master:"Master's",t_doctorat:"PhD / thesis",search:"Search (country, field, organization…)",
+ a_level:"All levels",a_field:"All fields",a_country:"All countries",s_deadline:"Closest deadline",s_added:"Recently added",
+ deadline:"Deadline",nodl:"not specified",days:"d",nw:"New",via:"via",count:"listing(s)",upd:"last updated",none:"No listing matches your search.",err:"Unable to load the data.",
+ footer:"Information comes from public sources and is indicative only. Each entry links to the official source. This site is not affiliated with the organizations listed.",loc:"en-CA"},
+es:{n:"Español",title:"Becas y ofertas de tesis",subtitle:"Actualizado a diario · comprueba siempre las condiciones en el sitio oficial antes de postular",
+ t_all:"Todo",t_bourse:"Becas",t_licence:"Grado",t_master:"Máster",t_doctorat:"Doctorado / tesis",search:"Buscar (país, campo, organismo…)",
+ a_level:"Todos los niveles",a_field:"Todas las áreas",a_country:"Todos los países",s_deadline:"Fecha límite más próxima",s_added:"Añadidas recientemente",
+ deadline:"Fecha límite",nodl:"no indicada",days:"d",nw:"Nuevo",via:"vía",count:"oferta(s)",upd:"última actualización",none:"Ninguna oferta coincide con tu búsqueda.",err:"No se pudieron cargar los datos.",
+ footer:"La información procede de fuentes públicas y es solo orientativa. Cada ficha enlaza con la fuente oficial. Este sitio no está afiliado a los organismos citados.",loc:"es"},
+pt:{n:"Português",title:"Bolsas de estudo e ofertas de tese",subtitle:"Atualizado diariamente · verifique sempre as condições no site oficial antes de se candidatar",
+ t_all:"Tudo",t_bourse:"Bolsas",t_licence:"Licenciatura",t_master:"Mestrado",t_doctorat:"Doutoramento / tese",search:"Pesquisar (país, área, organismo…)",
+ a_level:"Todos os níveis",a_field:"Todas as áreas",a_country:"Todos os países",s_deadline:"Prazo mais próximo",s_added:"Adicionadas recentemente",
+ deadline:"Prazo",nodl:"não indicado",days:"d",nw:"Novo",via:"via",count:"oferta(s)",upd:"última atualização",none:"Nenhuma oferta corresponde à sua pesquisa.",err:"Não foi possível carregar os dados.",
+ footer:"As informações provêm de fontes públicas e são meramente indicativas. Cada ficha remete para a fonte oficial. Este site não é afiliado às organizações citadas.",loc:"pt"},
+ar:{n:"العربية",title:"المنح الدراسية وعروض الأطروحات",subtitle:"يُحدَّث يوميًا · تحقق دائمًا من الشروط على الموقع الرسمي قبل التقديم",
+ t_all:"الكل",t_bourse:"منح",t_licence:"الإجازة",t_master:"الماجستير",t_doctorat:"الدكتوراه / أطروحة",search:"ابحث (بلد، تخصص، جهة…)",
+ a_level:"كل المستويات",a_field:"كل التخصصات",a_country:"كل البلدان",s_deadline:"أقرب موعد نهائي",s_added:"أُضيفت حديثًا",
+ deadline:"الموعد النهائي",nodl:"غير محدد",days:"يوم",nw:"جديد",via:"عبر",count:"عرض",upd:"آخر تحديث",none:"لا توجد عروض مطابقة لبحثك.",err:"تعذر تحميل البيانات.",
+ footer:"المعلومات من مصادر عامة وهي للاسترشاد فقط. كل عرض يحيل إلى المصدر الرسمي. هذا الموقع غير تابع للجهات المذكورة.",loc:"ar"}};
+const LV={Licence:{en:"Bachelor",es:"Grado",pt:"Licenciatura",ar:"الإجازة"},Master:{en:"Master's",es:"Máster",pt:"Mestrado",ar:"الماجستير"},Doctorat:{en:"PhD",es:"Doctorado",pt:"Doutoramento",ar:"الدكتوراه"}};
+let DATA=[],CAT="",LANG="fr";
+try{LANG=localStorage.getItem("lang")||""}catch(e){}
+if(!L[LANG]){const n=(navigator.language||"fr").slice(0,2);LANG=L[n]?n:"fr"}
+const T=k=>L[LANG][k];
+const today=()=>new Date(new Date().toDateString());
+const fmt=d=>d?new Date(d+"T00:00:00").toLocaleDateString(T("loc"),{year:"numeric",month:"long",day:"numeric"}):T("nodl");
+const daysLeft=d=>d?Math.ceil((new Date(d+"T00:00:00")-today())/864e5):null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lvl=v=>(LV[v]&&LV[v][LANG])||v;
+const pick=(b,k)=>b[k+"_"+LANG]||b[k];
+function fill(id,first,vals,lab){const s=$(id),cur=s.value;s.innerHTML='<option value="">'+esc(first)+'</option>';
+  [...new Set(vals.filter(Boolean))].sort().forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=lab?lab(v):v;s.appendChild(o)});s.value=cur}
+function ui(){
+  document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";document.title=T("title");
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=T(e.dataset.i));
+  document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=T(e.dataset.ph));
+  fill("level",T("a_level"),DATA.map(b=>b.level),lvl);fill("field",T("a_field"),DATA.map(b=>b.field));fill("country",T("a_country"),DATA.map(b=>b.country));
+  render()}
+function render(){
+  const q=$("q").value.toLowerCase(),lv=$("level").value,fi=$("field").value,co=$("country").value,so=$("sort").value;
+  let items=DATA.filter(b=>{const dl=daysLeft(b.deadline);return dl===null||dl>=0})
+   .filter(b=>(!CAT||b.category===CAT)&&(!lv||b.level===lv)&&(!fi||b.field===fi)&&(!co||b.country===co))
+   .filter(b=>!q||[b.title,b.provider,b.country,b.field,pick(b,"summary")].join(" ").toLowerCase().includes(q));
+  items.sort((a,b)=>so==="added"?(b.added||"").localeCompare(a.added||""):(a.deadline||"9999").localeCompare(b.deadline||"9999"));
+  $("list").innerHTML=items.length?items.map(b=>{
+    const dl=daysLeft(b.deadline),isNew=b.added&&(today()-new Date(b.added+"T00:00:00"))/864e5<=3,cat=T("t_"+b.category);
+    const tags=[cat,b.level&&lvl(b.level)!==cat?lvl(b.level):"",b.country,pick(b,"field")].filter(Boolean);
+    return `<article class="card"><h2><a href="${esc(b.url)}" target="_blank" rel="noopener nofollow">${esc(b.title)}</a></h2>
+    <div>${esc(b.provider)}${b.source?" · "+T("via")+" "+esc(b.source):""}${b.amount?" · "+esc(pick(b,"amount")):""}</div>
+    <div class="deadline ${dl!==null&&dl<=14?"soon":""}">${T("deadline")} : ${fmt(b.deadline)}${dl!==null?` (${dl} ${T("days")})`:""}</div>
+    ${pick(b,"summary")?`<p>${esc(pick(b,"summary"))}</p>`:""}
+    <div class="tags">${isNew?`<span class="tag new">${T("nw")}</span>`:""}${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></article>`}).join("")
+   :`<div class="empty">${T("none")}</div>`;
+  $("meta").textContent=items.length+" "+T("count")+" · "+T("upd")+" : "+(window.UPDATED?fmt(window.UPDATED):"–");
+}
+function start(j){DATA=j.items||[];window.UPDATED=j.updated;ui()}
+$("lang").innerHTML=Object.keys(L).map(k=>`<option value="${k}">${L[k].n}</option>`).join("");$("lang").value=LANG;
+$("lang").addEventListener("change",e=>{LANG=e.target.value;try{localStorage.setItem("lang",LANG)}catch(x){}ui()});
+$("tabs").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;CAT=t.dataset.c;[...$("tabs").children].forEach(x=>x.classList.toggle("on",x===t));render()});
+["q","level","field","country","sort"].forEach(i=>$(i).addEventListener("input",render));
+if(window.SCHOLARSHIPS)start(window.SCHOLARSHIPS);
+else fetch("data/scholarships.json",{cache:"no-store"}).then(r=>r.json()).then(start).catch(()=>{ui();$("list").innerHTML='<div class="empty">'+T("err")+'</div>'});
+</script>
+</body></html>
